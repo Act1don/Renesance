@@ -1,0 +1,67 @@
+{% extends 'music/base.html' %}
+{% load static %}
+{% block scripts %}<script src="{% static 'music/js/upload.js' %}"></script>{% endblock %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">ARTIST STUDIO</span>
+        <h1>Upload music</h1>
+        <p>New uploads are sent for review before appearing publicly.</p>
+        <p>
+            Signed in as <a href="{% url 'music:artist_detail' artist.slug %}">{{ artist.name }}</a> ·
+            <a href="{% url 'music:artist_profile' %}">Edit profile</a>
+        </p>
+    </section>
+
+    <section class="upload-panel">
+        <label>Add to one of your albums (optional)
+            <select id="drop-album-id">
+                <option value="">— none / new album below —</option>
+                {% for album in albums %}<option value="{{ album.id }}">{{ album.title }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>…or new album name (optional, used for all files below)
+            <input type="text" id="drop-album" placeholder="Taken from the file tags if empty">
+        </label>
+        <label>Album cover (optional)
+            <input type="file" id="drop-cover" accept="image/*">
+        </label>
+        <div class="dropzone" id="dropzone" data-url="{% url 'music:upload_batch' %}">
+            <span>♫</span>
+            <p>Drop audio files here or click to choose (mp3, wav, ogg, m4a, flac)</p>
+            <p class="muted">Name files "Artist - Title" if they have no tags.</p>
+            <input type="file" id="drop-input" accept="audio/*" multiple hidden>
+        </div>
+        <div id="drop-list"></div>
+    </section>
+
+    <form method="post" enctype="multipart/form-data" class="form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="primary-btn">Upload track</button>
+    </form>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Your albums</h2>
+            <a class="text-button" href="{% url 'music:album_create' %}">＋ New album</a>
+        </div>
+        {% for album in albums %}
+            <p>
+                <a href="{% url 'music:album_detail' album.slug %}">{{ album.title }}</a>
+                · <span class="muted">{{ album.track_count }} track{{ album.track_count|pluralize }}</span>
+                · <a class="text-button" href="{% url 'music:album_edit' album.slug %}">Edit</a>
+            </p>
+        {% empty %}
+            <p class="muted">No albums yet. <a class="text-button" href="{% url 'music:album_create' %}">Create your first album</a>.</p>
+        {% endfor %}
+    </section>
+
+    <section class="section">
+        <h2>Your uploads</h2>
+        {% for track in tracks %}
+            <p>{{ track.title }}{% if track.album %} · <span class="muted">{{ track.album.title }}</span>{% endif %} · <span class="muted">{{ track.get_status_display }}</span></p>
+        {% empty %}
+            <p class="muted">No uploads yet.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

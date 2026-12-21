@@ -1,0 +1,27 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">FIND YOUR FREQUENCY</span>
+        <h1>Explore music</h1>
+        <p>Follow a sound, discover an artist, find your next repeat.</p>
+    </section>
+
+    <div class="filter-chips">
+        <a href="{% url 'music:explore' %}" class="chip">All music</a>
+        {% for genre in genres %}
+            <a class="chip" href="?genre={{ genre.slug }}">{{ genre.name }}</a>
+        {% endfor %}
+    </div>
+
+    <section class="section">
+        {% for track in tracks %}
+            {% include 'music/_track.html' %}
+        {% empty %}
+            <div class="empty-state">
+                <span>✧</span>
+                <h3>Nothing playing… yet</h3>
+                <p>There are no published tracks in this selection.</p>
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

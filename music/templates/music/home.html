@@ -1,0 +1,116 @@
+{% extends 'music/base.html' %}
+{% block title %}RESONANCE — Feel Every Frequency{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="pill">✦ WINTER EDITION · 2026</span>
+            <h1>Feel the Magic<br><em>of Winter.</em></h1>
+            <p>Discover music that matches your mood, explore new artists, and experience every frequency.</p>
+            <a class="primary-btn" href="{% url 'music:explore' %}">Explore music <span>→</span></a>
+        </div>
+        <div class="hero-art">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="hero-disc">♫</div>
+            <div class="floating-note note-a">♪</div>
+            <div class="floating-note note-b">♫</div>
+            <div class="hero-caption">A LITTLE MORE MAGIC<br><b>IN EVERY NOTE</b></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">THE MOST PLAYED</span>
+                <h2>Trending now</h2>
+            </div>
+            <a href="{% url 'music:explore' %}">See all →</a>
+        </div>
+        {% for track in trending %}
+            {% include 'music/_track.html' %}
+        {% empty %}
+            <div class="empty-state">
+                <span>♫</span>
+                <h3>Your next favorite starts here</h3>
+                <p>Music will appear as soon as tracks are added and published by an administrator.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if user.is_authenticated %}
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">BACK TO YOUR SOUND</span>
+                    <h2>Recently played</h2>
+                </div>
+            </div>
+            {% for item in recently_played %}
+                <p class="muted">{{ item.track.title }} — {{ item.track.artist.name }}</p>
+            {% empty %}
+                <p class="muted">Your listening history will appear here.</p>
+            {% endfor %}
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">BASED ON YOUR TASTE</span>
+                    <h2>Recommended for you</h2>
+                </div>
+            </div>
+            {% for track in recommended %}
+                {% include 'music/_track.html' %}
+            {% empty %}
+                <p class="muted">Listen to a few tracks to build your recommendations.</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">FRESH FROM THE STUDIO</span>
+                <h2>New releases</h2>
+            </div>
+        </div>
+        {% for track in new_releases %}
+            {% include 'music/_track.html' %}
+        {% empty %}
+            <p class="muted">No releases yet. Check back soon.</p>
+        {% endfor %}
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">MEET THE CREATORS</span>
+                <h2>Popular artists</h2>
+            </div>
+        </div>
+        <div class="entity-grid">
+            {% for artist in artists %}
+                {% include 'music/_artist_card.html' %}
+            {% empty %}
+                <p class="muted">Artists will appear here.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">FIND YOUR SOUND</span>
+                <h2>Explore genres</h2>
+            </div>
+        </div>
+        <div class="genre-grid">
+            {% for genre in genres %}
+                <a href="{% url 'music:explore' %}?genre={{ genre.slug }}">{{ genre.name }} <span>↗</span></a>
+            {% empty %}
+                <p class="muted">Genres will appear here.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

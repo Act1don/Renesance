@@ -1,0 +1,1 @@
+data-track-id="{{ track.id }}" data-audio="{{ track.audio_file.url }}" data-play-url="{% url 'music:play_track' track.id %}" data-title="{{ track.title }}" data-artist="{{ track.artist.name }}" data-cover="{% if track.artwork %}{{ track.artwork.url }}{% endif %}"

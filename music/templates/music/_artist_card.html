@@ -1,0 +1,11 @@
+<a class="entity-card" href="{% url 'music:artist_detail' artist.slug %}">
+    <div class="entity-art">
+        {% if artist.image %}
+            <img src="{{ artist.image.url }}" alt="">
+        {% else %}
+            ♫
+        {% endif %}
+    </div>
+    <b>{{ artist.name }}</b>
+    <span>Artist</span>
+</a>

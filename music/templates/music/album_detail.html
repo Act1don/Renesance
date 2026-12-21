@@ -1,0 +1,30 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="detail-hero">
+        <div class="detail-cover">
+            {% if album.cover %}
+                <img src="{{ album.cover.url }}" alt="">
+            {% else %}
+                ♫
+            {% endif %}
+        </div>
+        <div>
+            <span class="eyebrow">ALBUM</span>
+            <h1>{{ album.title }}</h1>
+            <p><a href="{% url 'music:artist_detail' album.artist.slug %}">{{ album.artist.name }}</a></p>
+            <p class="muted">{{ album.release_date|default:'Release date unavailable' }}</p>
+            <button class="play-all" data-play-all title="Play all">▶</button>
+            {% if user.is_authenticated and album.artist.user_id == user.id %}
+                <a class="chip" href="{% url 'music:album_edit' album.slug %}">Edit album</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="section">
+        {% for track in tracks %}
+            {% include 'music/_track.html' %}
+        {% empty %}
+            <p class="muted">No published tracks in this album.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

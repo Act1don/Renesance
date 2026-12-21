@@ -1,0 +1,15 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">JOIN THE FREQUENCY</span>
+        <h1>Create your account</h1>
+        <p>Build your library and save the music you love.</p>
+    </section>
+
+    <form method="post" class="form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="primary-btn">Create account</button>
+        <p>Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+    </form>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">THE SOUND YOU'RE LOOKING FOR</span>
+        <h1>Search</h1>
+        <form class="search-large">
+            <input name="q" value="{{ q }}" placeholder="What do you want to hear?">
+            <button>Search →</button>
+        </form>
+    </section>
+
+    {% if q %}
+        <section class="section">
+            <div class="section-heading"><h2>Tracks</h2></div>
+            {% for track in tracks %}
+                {% include 'music/_track.html' %}
+            {% empty %}
+                <p class="muted">No tracks found.</p>
+            {% endfor %}
+        </section>
+
+        <section class="section">
+            <h2>Artists</h2>
+            <div class="entity-grid">
+                {% for artist in artists %}
+                    {% include 'music/_artist_card.html' %}
+                {% empty %}
+                    <p class="muted">No artists found.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Albums</h2>
+            {% for album in albums %}
+                <p><a href="{% url 'music:album_detail' album.slug %}">{{ album.title }} — {{ album.artist.name }}</a></p>
+            {% empty %}
+                <p class="muted">No albums found.</p>
+            {% endfor %}
+        </section>
+
+        <section class="section">
+            <h2>Public playlists</h2>
+            {% for playlist in playlists %}
+                <p><a href="{% url 'music:playlist_detail' playlist.slug %}">{{ playlist.name }}</a></p>
+            {% empty %}
+                <p class="muted">No public playlists found.</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+{% endblock %}

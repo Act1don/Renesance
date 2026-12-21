@@ -1,0 +1,29 @@
+<article class="track-row">
+    <button class="track-play" {% include 'music/_play_attrs.html' %}>▶</button>
+    <div class="track-art">
+        {% if track.artwork %}
+            <img src="{{ track.artwork.url }}" alt="">
+        {% else %}
+            <span>♫</span>
+        {% endif %}
+    </div>
+    <div class="track-info">
+        <a href="{% url 'music:track_detail' track.slug %}">{{ track.title }}</a>
+        <span>
+            <a href="{% url 'music:artist_detail' track.artist.slug %}">{{ track.artist.name }}</a>
+            {% if track.album %}· {{ track.album.title }}{% endif %}
+        </span>
+    </div>
+    <span class="track-genre">{{ track.genre.name|default:'Single' }}</span>
+    <span class="track-plays">{{ track.play_count }} plays</span>
+    <span class="row-actions">
+        <button type="button" class="row-action" data-queue="next" title="Play next">Play next</button>
+        <button type="button" class="row-action" data-queue="end" title="Add to queue">+ Queue</button>
+    </span>
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'music:favorite_toggle' track.id %}">
+            {% csrf_token %}
+            <button class="heart{% if track.id in liked_ids %} liked{% endif %}" title="Toggle favorite">{% if track.id in liked_ids %}♥{% else %}♡{% endif %}</button>
+        </form>
+    {% endif %}
+</article>

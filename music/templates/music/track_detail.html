@@ -1,0 +1,23 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="detail-hero">
+        <div class="detail-cover">
+            {% if track.artwork %}
+                <img src="{{ track.artwork.url }}" alt="">
+            {% else %}
+                ♫
+            {% endif %}
+        </div>
+        <div>
+            <span class="eyebrow">TRACK</span>
+            <h1>{{ track.title }}</h1>
+            <p><a href="{% url 'music:artist_detail' track.artist.slug %}">{{ track.artist.name }}</a></p>
+            <button class="primary-btn" {% include 'music/_play_attrs.html' %}>▶ Play track</button>
+        </div>
+    </section>
+
+    <section class="section">
+        <p>{{ track.description|default:'No description yet.' }}</p>
+        <p class="muted">{{ track.play_count }} plays · {{ track.genre.name|default:'Uncategorized' }}</p>
+    </section>
+{% endblock %}

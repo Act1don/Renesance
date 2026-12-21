@@ -1,0 +1,44 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">PLAYLIST · {{ playlist.owner.username }}</span>
+        <h1>{{ playlist.name }}</h1>
+        <p>{{ playlist.description }}</p>
+        <span class="muted">{{ tracks.count }} tracks</span>
+        <button class="play-all" data-play-all title="Play all">▶</button>
+    </section>
+
+    <section class="section">
+        {% for track in tracks %}
+            {% include 'music/_track.html' %}
+            {% if user == playlist.owner %}
+                <form method="post" action="{% url 'music:playlist_remove_track' playlist.slug track.id %}">
+                    {% csrf_token %}
+                    <button class="text-button">Remove from playlist</button>
+                </form>
+            {% endif %}
+        {% empty %}
+            <p class="muted">This playlist is empty.</p>
+        {% endfor %}
+    </section>
+
+    {% if user == playlist.owner %}
+        <section class="section">
+            <h2>Add tracks</h2>
+            {% for track in available_tracks %}
+                <div class="track-row">
+                    <div class="track-info">
+                        <b>{{ track.title }}</b>
+                        <span>{{ track.artist.name }}</span>
+                    </div>
+                    <form method="post" action="{% url 'music:playlist_add_track' playlist.slug track.id %}">
+                        {% csrf_token %}
+                        <button class="chip">＋ Add</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="muted">No more published tracks available.</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+{% endblock %}

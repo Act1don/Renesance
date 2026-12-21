@@ -1,0 +1,181 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}RESONANCE{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'music/img/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'music/css/resonance.css' %}">
+    <link rel="stylesheet" href="{% static 'music/css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'music/css/player.css' %}">
+</head>
+<body>
+    <div class="ambient"><i></i><i></i><i></i></div>
+    <canvas id="snow"></canvas>
+
+    {# Renders a CSRF token on every page so player.js can read the csrftoken cookie. #}
+    <form hidden>{% csrf_token %}</form>
+
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'music:home' %}">
+            <span class="brand-mark">
+                <img src="{% static 'music/img/logo.png' %}" alt="">
+            </span>
+            <span>RESONANCE <small>FEEL EVERY FREQUENCY</small></span>
+        </a>
+
+        <div class="nav-label">DISCOVER</div>
+        <a href="{% url 'music:home' %}">⌂ <span>Home</span></a>
+        <a href="{% url 'music:explore' %}">✧ <span>Explore</span></a>
+        <a href="{% url 'music:search' %}">⌕ <span>Search</span></a>
+
+        <div class="nav-label">YOUR SPACE</div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'music:library' %}">▤ <span>My library</span></a>
+            <a href="{% url 'music:artist_dashboard' %}">♫ <span>Artist studio</span></a>
+            <a href="{% url 'music:playlist_create' %}">＋ <span>Create playlist</span></a>
+        {% else %}
+            <a href="{% url 'login' %}">↗ <span>Sign in</span></a>
+            <a href="{% url 'music:register' %}">＋ <span>Register</span></a>
+        {% endif %}
+
+        {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}" title="Admin panel" style="border: 1px solid #a78bfa; background: rgba(167, 139, 250, 0.18); color: #fff; font-weight: 700;">⚙ <span>Admin panel</span></a>
+        {% endif %}
+
+        <button type="button" class="settings-open" id="settings-open" title="Settings">⚙ <span>Settings</span></button>
+
+        <div class="sidebar-bottom">
+            {% if user.is_authenticated %}
+                <a class="user-chip" href="{% url 'music:artist_profile' %}" title="Edit profile">
+                    <span class="user-avatar">
+                        {% if user.music_artist.image %}
+                            <img src="{{ user.music_artist.image.url }}" alt="">
+                        {% else %}
+                            {{ user.username|slice:":1"|upper }}
+                        {% endif %}
+                    </span>
+                    <span class="user-name">{{ user.username }}<small>Edit profile</small></span>
+                </a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="text-button logout-button">Log out</button>
+                </form>
+            {% endif %}
+        </div>
+    </aside>
+
+    <dialog class="settings" id="settings">
+        <h3>Settings</h3>
+        <p>Language</p>
+        <div class="lang-switch" role="group" aria-label="Language" translate="no">
+            <button type="button" data-lang="en">English</button>
+            <button type="button" data-lang="uk">Українська</button>
+            <button type="button" data-lang="ja" lang="ja">日本語</button>
+        </div>
+        <form method="dialog"><button class="primary-btn">Close</button></form>
+    </dialog>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">YOUR WINTER SOUNDTRACK</span>
+                <div class="top-title">Music for every moment.</div>
+            </div>
+            <form class="top-search" action="{% url 'music:search' %}">
+                <input name="q" placeholder="Search tracks, artists, albums…" value="{{ request.GET.q }}">
+                <button>⌕</button>
+            </form>
+        </header>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div>{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <aside class="queue-panel" id="queue-panel">
+        <h3>Up next</h3>
+        <ol id="queue-list"></ol>
+    </aside>
+
+    <footer class="player" id="player">
+        <canvas class="viz" id="viz"></canvas>
+
+        <div class="now-playing" id="now-playing" title="Now playing">
+            <div class="player-art" id="player-art">♫</div>
+            <div class="np-text">
+                <strong id="player-title">Choose a track</strong>
+                <span id="player-artist">Your soundtrack starts here</span>
+            </div>
+        </div>
+
+        <div class="player-center">
+            <div class="player-controls">
+                <button id="shuffle" type="button" title="Shuffle (S)" aria-label="Shuffle" aria-pressed="false">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>
+                </button>
+                <button id="previous" type="button" title="Previous (←)" aria-label="Previous track">
+                    <svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                </button>
+                <button id="play-pause" type="button" class="play-button paused" title="Play (Space)" aria-label="Play">
+                    <svg class="ico fill i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                    <svg class="ico fill i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+                </button>
+                <button id="next" type="button" title="Next (→)" aria-label="Next track">
+                    <svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+                <button id="repeat" type="button" title="Repeat (R)" aria-label="Repeat" data-mode="0">
+                    <svg class="ico i-repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                    <svg class="ico i-repeat1" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>
+                </button>
+            </div>
+            <div class="timeline">
+                <span id="current-time">0:00</span>
+                <div class="seek" id="progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="seek-track"><i class="seek-buffer"></i><i class="seek-fill"></i></div>
+                    <i class="seek-thumb"></i>
+                    <span class="seek-tip">0:00</span>
+                </div>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-volume">
+            <button id="queue-toggle" type="button" title="Up next (Q)" aria-label="Up next" aria-pressed="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><path d="M18 14v6"/><path d="M18 14l4 2"/></svg>
+            </button>
+            <button id="mute" type="button" title="Mute (M)" aria-label="Mute" data-level="2">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon class="sp" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                    <path class="w2" d="M19 5a10 10 0 0 1 0 14"/>
+                    <g class="xm"><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></g>
+                </svg>
+            </button>
+            <div class="seek seek-volume" id="volume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                <div class="seek-track"><i class="seek-fill"></i></div>
+                <i class="seek-thumb"></i>
+                <span class="seek-tip">75%</span>
+            </div>
+        </div>
+        <audio id="audio"></audio>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="{% static 'music/js/player.js' %}"></script>
+    <script src="{% static 'music/js/nav.js' %}"></script>
+    <script src="{% static 'music/js/fx.js' %}"></script>
+    <script src="{% static 'music/js/i18n.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

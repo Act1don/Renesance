@@ -1,0 +1,15 @@
+{% extends 'music/base.html' %}
+{% block content %}
+    <section class="page-intro">
+        <span class="eyebrow">ARTIST STUDIO</span>
+        <h1>{% if album %}Edit album{% else %}New album{% endif %}</h1>
+        <p>{% if album %}Changes are visible right away.{% else %}Create the album first, then pick it when uploading tracks.{% endif %}</p>
+    </section>
+
+    <form method="post" enctype="multipart/form-data" class="form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="primary-btn">{% if album %}Save album{% else %}Create album{% endif %}</button>
+        <p><a href="{% url 'music:artist_dashboard' %}">← Back to studio</a></p>
+    </form>
+{% endblock %}
